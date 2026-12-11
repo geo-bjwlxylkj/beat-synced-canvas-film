@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>逐拍成片 · 模板预览</title>
+<style>
+  html,body{margin:0;height:100%;background:#14120f;color:#e8e2d8;font:14px "Microsoft YaHei",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+  canvas{max-width:96vw;max-height:76vh;box-shadow:0 18px 60px #000a;border-radius:6px}
+  .bar{display:flex;gap:12px;align-items:center}
+  input[type=range]{width:min(620px,60vw)}
+  button{background:#9A1B1B;color:#fff;border:0;padding:7px 18px;border-radius:5px;cursor:pointer;font-size:14px}
+  output{font-family:monospace;color:#c9a0a2}
+</style>
+</head>
+<body>
+<canvas width="1920" height="1080"></canvas>
+<div class="bar">
+  <button id="play">播放</button>
+  <input id="scrub" type="range" min="0" max="179" value="0">
+  <output id="clock">0.00 / 6.00</output>
+</div>
+<script src="content.js"></script>
+<script src="film.js"></script>
+<script>
+  const play=document.querySelector('#play'),scrub=document.querySelector('#scrub'),clock=document.querySelector('#clock');
+  let running=false,start=0,req=0,f0=0;
+  function display(f){window.drawFrame(f);scrub.value=f;clock.value=(f/30).toFixed(2)+' / '+(TOTAL_FRAMES/30).toFixed(2)}
+  function stop(){running=false;cancelAnimationFrame(req);play.textContent='播放'}
+  function tick(now){if(!running)return;const f=Math.min(TOTAL_FRAMES-1,Math.floor(f0+(now-start)/1000*30));display(f);if(f>=TOTAL_FRAMES-1){stop();return}req=requestAnimationFrame(tick)}
+  play.onclick=()=>{if(running){stop();return}f0=Number(scrub.value)>=TOTAL_FRAMES-1?0:Number(scrub.value);running=true;play.textContent='暂停';start=performance.now();req=requestAnimationFrame(tick)};
+  scrub.oninput=()=>{stop();display(Number(scrub.value))};
+  window.drawFrame(0);
+</script>
+</body>
+</html>
